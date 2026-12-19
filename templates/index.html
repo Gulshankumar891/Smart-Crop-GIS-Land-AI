@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><div><p class="eyebrow">PRECISION AGRONOMY • GIS • MACHINE LEARNING</p><h1>Smarter crop decisions<br><em>for every field.</em></h1><p>Enter soil and climate details to get a demonstration crop recommendation from a custom 25-tree Random Forest model.</p></div><div class="hero-stat"><b>25</b><span>Crop classes</span><b>25</b><span>CART trees</span><b>7</b><span>Input features</span></div></section>
+<div class="grid two"><section class="panel"><div class="section-title"><span>01 / INPUT DATA</span><h2>Field conditions</h2></div>
+<form action="/recommend" method="post" class="form-grid">
+<label>Nitrogen (N)<input name="n" type="number" min="0" max="200" value="90" required></label>
+<label>Phosphorus (P)<input name="p" type="number" min="0" max="200" value="42" required></label>
+<label>Potassium (K)<input name="k" type="number" min="0" max="250" value="43" required></label>
+<label>Soil pH<input name="ph" type="number" min="0" max="14" step=".1" value="6.5" required></label>
+<label>Temperature °C<input name="temp" type="number" min="-5" max="60" step=".1" value="24.5" required></label>
+<label>Humidity %<input name="humidity" type="number" min="0" max="100" value="70" required></label>
+<label>Seasonal rainfall (mm)<input name="rainfall" type="number" min="0" max="1000" value="100" required></label>
+<label>Soil texture<select name="soil"><option>Purani Domat (Old Alluvial)</option><option>Gaad (New Alluvial Silt)</option><option>Baluahi Domat (Sandy Loam)</option><option>Lal / Peeli (Red & Yellow)</option></select></label>
+<label class="wide">Flood regime<select name="flood"><option>Non-Flooded Irrigated</option><option>Early Water Recession</option><option>Mid Water Recession</option><option>Late Water Recession</option><option>Koshi Kinare Diara</option><option>Ganga Kinare Diara</option></select></label>
+<button class="btn wide">Run AI crop prediction →</button></form></section>
+<section class="panel"><div class="section-title"><span>02 / GIS TELEMETRY</span><h2>Field location</h2></div><p class="muted">Click the map to place a demo field marker, or use GPS in a supported browser.</p><div id="map"></div><div class="map-actions"><button type="button" class="btn secondary" id="gps">Use my GPS</button><span id="coords">No location selected</span></div><p class="small muted">Map tiles require internet. Location is optional for this demo prediction.</p></section></div>
+<section class="feature-row"><div><b>AI Engine</b><span>Pure-Python CART Random Forest</span></div><div><b>Geo Guardrails</b><span>Flood and soil consistency rules</span></div><div><b>Farm Ledger</b><span>SQLite plot history</span></div><div><b>Plant Doctor</b><span>RGB colour screening</span></div></section>
+{% endblock %}{% block scripts %}<script>
+const map=L.map('map').setView([25.388,86.985],10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+let marker=null, lat=25.388, lon=86.985;
+function setPoint(a,b){lat=a;lon=b;if(marker)map.removeLayer(marker);marker=L.marker([a,b]).addTo(map);document.getElementById('coords').textContent=a.toFixed(5)+', '+b.toFixed(5);}
+map.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng));setPoint(lat,lon);
+document.getElementById('gps').onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{setPoint(p.coords.latitude,p.coords.longitude);map.setView([lat,lon],13)},()=>alert('GPS permission/location unavailable.'));
+</script>{% endblock %}
